@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anas - Programming Portfolio</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Courier New', monospace;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    /* Welcome Screen */
+    .welcome-screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 1;
+      transition: opacity 1s ease, transform 1s ease;
+      z-index: 30;
+    }
+
+    .welcome-screen.hide {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+    }
+
+    .welcome-content {
+      text-align: center;
+      padding: 3rem;
+      animation: fadeInUp 1.2s ease;
+    }
+
+    .welcome-title {
+      font-size: 5rem;
+      font-weight: 700;
+      margin: 0 0 1rem 0;
+      position: relative;
+      display: inline-block;
+    }
+
+    .name-letter {
+      display: inline-block;
+      animation: letterBounce 0.6s ease forwards;
+      opacity: 0;
+      transform: translateY(-30px) rotateX(-90deg);
+    }
+
+    .name-letter:nth-child(1) { animation-delay: 0.1s; }
+    .name-letter:nth-child(2) { animation-delay: 0.2s; }
+    .name-letter:nth-child(3) { animation-delay: 0.3s; }
+    .name-letter:nth-child(4) { animation-delay: 0.4s; }
+
+    .tagline {
+      font-size: 1.3rem;
+      margin: 0 0 3rem 0;
+      opacity: 0;
+      animation: fadeIn 1s ease 0.8s forwards;
+      font-family: 'Consolas', 'Monaco', monospace;
+      letter-spacing: 2px;
+    }
+
+    .typing-effect::after {
+      content: '|';
+      animation: blink 0.7s infinite;
+    }
+
+    .start-button {
+      padding: 1.2rem 3rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: 2px solid;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeIn 1s ease 1.2s forwards;
+      font-family: 'Consolas', monospace;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .start-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      transition: left 0.5s ease;
+    }
+
+    .start-button:hover::before {
+      left: 0;
+    }
+
+    .start-button span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .start-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Code Matrix Effect */
+    .code-rain {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.1;
+    }
+
+    .code-column {
+      position: absolute;
+      top: -100%;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      animation: codefall 8s linear infinite;
+      white-space: nowrap;
+    }
+
+    /* Experience Screen */
+    .experience-screen {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 0;
+      transform: translateX(100%);
+      pointer-events: none;
+      transition: opacity 1s ease, transform 1s ease;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .experience-screen.show {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+
+    .experience-title {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 3rem;
+      text-align: center;
+      opacity: 0;
+    }
+
+    .experience-screen.show .experience-title {
+      animation: slideInDown 0.8s ease forwards;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      max-width: 900px;
+      width: 100%;
+      margin-bottom: 3rem;
+    }
+
+    .skill-card {
+      padding: 2rem;
+      border-radius: 12px;
+      border: 2px solid;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      opacity: 0;
+      transform: scale(0.8);
+    }
+
+    .experience-screen.show .skill-card {
+      animation: cardPop 0.6s ease forwards;
+    }
+
+    .skill-card:nth-child(1) { animation-delay: 0.2s; }
+    .skill-card:nth-child(2) { animation-delay: 0.3s; }
+    .skill-card:nth-child(3) { animation-delay: 0.4s; }
+    .skill-card:nth-child(4) { animation-delay: 0.5s; }
+    .skill-card:nth-child(5) { animation-delay: 0.6s; }
+    .skill-card:nth-child(6) { animation-delay: 0.7s; }
+
+    .skill-card::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      border-radius: 12px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: -1;
+    }
+
+    .skill-card:hover::before {
+      opacity: 0.3;
+      animation: borderGlow 1.5s ease infinite;
+    }
+
+    .skill-card:hover {
+      transform: translateY(-8px) scale(1.05);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .skill-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .skill-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin: 0;
+      font-family: 'Consolas', monospace;
+    }
+
+    .continue-button {
+      padding: 1rem 2.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: 2px solid;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      font-family: 'Consolas', monospace;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      opacity: 0;
+    }
+
+    .experience-screen.show .continue-button {
+      animation: fadeIn 0.8s ease 1s forwards;
+    }
+
+    .continue-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Portfolio Screen */
+    .portfolio-screen {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 0;
+      transform: scale(0.9);
+      pointer-events: none;
+      transition: opacity 1s ease, transform 1s ease;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .portfolio-screen.show {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: all;
+    }
+
+    .portfolio-header {
+      padding: 3rem 2rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .full-name {
+      font-size: 4rem;
+      font-weight: 700;
+      margin: 0 0 1rem 0;
+      opacity: 0;
+      background: linear-gradient(90deg, transparent, transparent);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% 100%;
+    }
+
+    .portfolio-screen.show .full-name {
+      animation: nameReveal 2s ease forwards, gradientSlide 3s ease infinite;
+    }
+
+    .role {
+      font-size: 1.5rem;
+      margin: 0 0 1rem 0;
+      opacity: 0;
+      font-family: 'Consolas', monospace;
+      letter-spacing: 3px;
+    }
+
+    .portfolio-screen.show .role {
+      animation: fadeInUp 1s ease 0.5s forwards;
+    }
+
+    .bio {
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+      opacity: 0;
+      line-height: 1.8;
+    }
+
+    .portfolio-screen.show .bio {
+      animation: fadeInUp 1s ease 0.8s forwards;
+    }
+
+    .projects-section {
+      padding: 2rem;
+      flex: 1;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 2rem;
+      opacity: 0;
+      font-family: 'Consolas', monospace;
+    }
+
+    .portfolio-screen.show .section-title {
+      animation: fadeInUp 1s ease 1.2s forwards;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .project-card {
+      border-radius: 16px;
+      padding: 2rem;
+      border: 2px solid;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.5s ease;
+      opacity: 0;
+    }
+
+    .portfolio-screen.show .project-card {
+      animation: projectSlideIn 0.8s ease forwards;
+    }
+
+    .project-card:nth-child(1) { animation-delay: 1.4s; }
+    .project-card:nth-child(2) { animation-delay: 1.6s; }
+    .project-card:nth-child(3) { animation-delay: 1.8s; }
+
+    .project-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      opacity: 0.1;
+      transition: left 0.6s ease;
+    }
+
+    .project-card:hover::after {
+      left: 100%;
+    }
+
+    .project-card:hover {
+      transform: translateY(-10px) rotateY(5deg);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .project-number {
+      font-size: 3rem;
+      font-weight: 700;
+      opacity: 0.3;
+      margin: 0 0 1rem 0;
+    }
+
+    .project-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin: 0 0 1rem 0;
+      font-family: 'Consolas', monospace;
+    }
+
+    .project-desc {
+      opacity: 0.8;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      border: 1px solid;
+      font-family: 'Consolas', monospace;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes letterBounce {
+      0% {
+        opacity: 0;
+        transform: translateY(-50px) rotateX(-90deg);
+      }
+      50% {
+        transform: translateY(10px) rotateX(10deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotateX(0);
+      }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    @keyframes codefall {
+      to {
+        top: 100%;
+      }
+    }
+
+    @keyframes slideInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes cardPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.8) rotateY(-20deg);
+      }
+      60% {
+        transform: scale(1.05) rotateY(5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotateY(0);
+      }
+    }
+
+    @keyframes borderGlow {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+      }
+      50% {
+        box-shadow: 0 0 40px rgba(255, 255, 255, 0.6);
+      }
+    }
+
+    @keyframes nameReveal {
+      0% {
+        opacity: 0;
+        letter-spacing: 20px;
+        filter: blur(10px);
+      }
+      100% {
+        opacity: 1;
+        letter-spacing: normal;
+        filter: blur(0);
+      }
+    }
+
+    @keyframes gradientSlide {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    @keyframes projectSlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-50px) rotateY(-20deg);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) rotateY(0);
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main class="container"><!-- Code Rain Background -->
+   <div class="code-rain" id="codeRain"></div><!-- Welcome Screen -->
+   <div class="welcome-screen" id="welcomeScreen">
+    <div class="welcome-content">
+     <h1 class="welcome-title"><span class="name-letter" id="letter1">A</span><span class="name-letter" id="letter2">n</span><span class="name-letter" id="letter3">a</span><span class="name-letter" id="letter4">s</span></h1>
+     <p class="tagline typing-effect" id="tagline">My Small Project</p><button class="start-button" id="startButton"> <span id="buttonText">View Experience</span> </button>
+    </div>
+   </div><!-- Experience Screen -->
+   <div class="experience-screen" id="experienceScreen">
+    <h2 class="experience-title" id="experienceTitle">Programming Experience</h2>
+    <div class="skills-grid">
+     <div class="skill-card"><span class="skill-icon">💻</span>
+      <h3 class="skill-name">Frontend</h3>
+     </div>
+     <div class="skill-card"><span class="skill-icon">⚙️</span>
+      <h3 class="skill-name">Backend</h3>
+     </div>
+     <div class="skill-card"><span class="skill-icon">📱</span>
+      <h3 class="skill-name">Mobile</h3>
+     </div>
+     <div class="skill-card"><span class="skill-icon">🎨</span>
+      <h3 class="skill-name">UI/UX</h3>
+     </div>
+     <div class="skill-card"><span class="skill-icon">🗄️</span>
+      <h3 class="skill-name">Database</h3>
+     </div>
+     <div class="skill-card"><span class="skill-icon">☁️</span>
+      <h3 class="skill-name">Cloud</h3>
+     </div>
+    </div><button class="continue-button" id="continueButton">Continue to Portfolio</button>
+   </div><!-- Portfolio Screen -->
+   <div class="portfolio-screen" id="portfolioScreen">
+    <header class="portfolio-header">
+     <h1 class="full-name" id="fullName">Anas Ebrahim Amin</h1>
+     <p class="role" id="role">Software Developer</p>
+     <p class="bio" id="bio">Crafting elegant solutions through code and creativity</p>
+    </header>
+    <section class="projects-section">
+     <h2 class="section-title">Featured Projects</h2>
+     <div class="projects-grid">
+      <div class="project-card">
+       <div class="project-number">
+        01
+       </div>
+       <h3 class="project-title">Web Application</h3>
+       <p class="project-desc">A modern full-stack web application with real-time features</p>
+       <div class="project-tags"><span class="tag">React</span> <span class="tag">Node.js</span> <span class="tag">MongoDB</span>
+       </div>
+      </div>
+      <div class="project-card">
+       <div class="project-number">
+        02
+       </div>
+       <h3 class="project-title">Mobile App</h3>
+       <p class="project-desc">Cross-platform mobile application with native performance</p>
+       <div class="project-tags"><span class="tag">React Native</span> <span class="tag">Firebase</span>
+       </div>
+      </div>
+      <div class="project-card">
+       <div class="project-number">
+        03
+       </div>
+       <h3 class="project-title">API Service</h3>
+       <p class="project-desc">RESTful API with comprehensive documentation and testing</p>
+       <div class="project-tags"><span class="tag">Express</span> <span class="tag">PostgreSQL</span> <span class="tag">Docker</span>
+       </div>
+      </div>
+     </div>
+    </section>
+   </div>
+  </main>
+  <script>
+    const defaultConfig = {
+      background_color: '#0a0e27',
+      surface_color: '#1a1f3a',
+      text_color: '#e0e0e0',
+      primary_action_color: '#00d9ff',
+      secondary_action_color: '#7b2ff7',
+      first_name: 'Anas',
+      tagline: 'My Small Project',
+      button_text: 'View Experience',
+      experience_title: 'Programming Experience',
+      full_name: 'Anas Ebrahim Amin',
+      role: 'Software Developer',
+      bio: 'Crafting elegant solutions through code and creativity',
+      font_family: 'Courier New',
+      font_size: 16
+    };
+
+    let config = {};
+
+    async function onConfigChange(newConfig) {
+      config = newConfig;
+
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'Consolas, Monaco, monospace';
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      // Apply background
+      document.body.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color}, ${config.surface_color || defaultConfig.surface_color})`;
+      
+      // Apply text color
+      document.body.style.color = config.text_color || defaultConfig.text_color;
+
+      // Apply button colors
+      const startBtn = document.getElementById('startButton');
+      startBtn.style.backgroundColor = config.primary_action_color || defaultConfig.primary_action_color;
+      startBtn.style.borderColor = config.primary_action_color || defaultConfig.primary_action_color;
+      startBtn.style.color = config.text_color || defaultConfig.text_color;
+      startBtn.querySelector('::before');
+
+      const continueBtn = document.getElementById('continueButton');
+      continueBtn.style.backgroundColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      continueBtn.style.borderColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      continueBtn.style.color = config.text_color || defaultConfig.text_color;
+
+      // Apply surface color to cards
+      const skillCards = document.querySelectorAll('.skill-card');
+      skillCards.forEach(card => {
+        card.style.backgroundColor = `${config.surface_color || defaultConfig.surface_color}cc`;
+        card.style.borderColor = config.primary_action_color || defaultConfig.primary_action_color;
+      });
+
+      const projectCards = document.querySelectorAll('.project-card');
+      projectCards.forEach(card => {
+        card.style.backgroundColor = `${config.surface_color || defaultConfig.surface_color}dd`;
+        card.style.borderColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      });
+
+      // Apply colors to tags
+      const tags = document.querySelectorAll('.tag');
+      tags.forEach(tag => {
+        tag.style.backgroundColor = `${config.primary_action_color || defaultConfig.primary_action_color}22`;
+        tag.style.borderColor = config.primary_action_color || defaultConfig.primary_action_color;
+        tag.style.color = config.text_color || defaultConfig.text_color;
+      });
+
+      // Apply gradient to full name
+      const fullNameEl = document.getElementById('fullName');
+      fullNameEl.style.background = `linear-gradient(90deg, ${config.primary_action_color || defaultConfig.primary_action_color}, ${config.secondary_action_color || defaultConfig.secondary_action_color}, ${config.primary_action_color || defaultConfig.primary_action_color})`;
+      fullNameEl.style.backgroundClip = 'text';
+      fullNameEl.style.webkitBackgroundClip = 'text';
+      fullNameEl.style.webkitTextFillColor = 'transparent';
+
+      // Apply font family
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+      // Apply font sizes
+      document.querySelector('.welcome-title').style.fontSize = `${fontSize * 3.125}px`;
+      document.getElementById('tagline').style.fontSize = `${fontSize * 0.8125}px`;
+      document.querySelector('.start-button').style.fontSize = `${fontSize * 0.6875}px`;
+      document.getElementById('experienceTitle').style.fontSize = `${fontSize * 1.875}px`;
+      document.querySelectorAll('.skill-name').forEach(el => el.style.fontSize = `${fontSize * 0.8125}px`);
+      document.querySelector('.continue-button').style.fontSize = `${fontSize * 0.625}px`;
+      document.getElementById('fullName').style.fontSize = `${fontSize * 2.5}px`;
+      document.getElementById('role').style.fontSize = `${fontSize * 0.9375}px`;
+      document.getElementById('bio').style.fontSize = `${fontSize * 0.6875}px`;
+      document.querySelector('.section-title').style.fontSize = `${fontSize * 1.5625}px`;
+      document.querySelectorAll('.project-title').forEach(el => el.style.fontSize = `${fontSize * 1.125}px`);
+
+      // Apply text content
+      const firstName = config.first_name || defaultConfig.first_name;
+      const letters = firstName.split('');
+      document.getElementById('letter1').textContent = letters[0] || 'A';
+      document.getElementById('letter2').textContent = letters[1] || 'n';
+      document.getElementById('letter3').textContent = letters[2] || 'a';
+      document.getElementById('letter4').textContent = letters[3] || 's';
+      
+      document.getElementById('tagline').textContent = config.tagline || defaultConfig.tagline;
+      document.getElementById('buttonText').textContent = config.button_text || defaultConfig.button_text;
+      document.getElementById('experienceTitle').textContent = config.experience_title || defaultConfig.experience_title;
+      document.getElementById('fullName').textContent = config.full_name || defaultConfig.full_name;
+      document.getElementById('role').textContent = config.role || defaultConfig.role;
+      document.getElementById('bio').textContent = config.bio || defaultConfig.bio;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (value) => {
+              config.surface_color = value;
+              window.elementSdk.setConfig({ surface_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+            set: (value) => {
+              config.primary_action_color = value;
+              window.elementSdk.setConfig({ primary_action_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (value) => {
+              config.secondary_action_color = value;
+              window.elementSdk.setConfig({ secondary_action_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            config.font_size = value;
+            window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ['first_name', config.first_name || defaultConfig.first_name],
+        ['tagline', config.tagline || defaultConfig.tagline],
+        ['button_text', config.button_text || defaultConfig.button_text],
+        ['experience_title', config.experience_title || defaultConfig.experience_title],
+        ['full_name', config.full_name || defaultConfig.full_name],
+        ['role', config.role || defaultConfig.role],
+        ['bio', config.bio || defaultConfig.bio]
+      ]);
+    }
+
+    // Create code rain effect
+    function createCodeRain() {
+      const codeRain = document.getElementById('codeRain');
+      const characters = '01アイウエオカキクケコサシスセソタチツテトナニヌネノ{}[];:<>?/|!@#$%^&*()';
+      
+      for (let i = 0; i < 15; i++) {
+        const column = document.createElement('div');
+        column.className = 'code-column';
+        column.style.left = Math.random() * 100 + '%';
+        column.style.animationDuration = (Math.random() * 5 + 5) + 's';
+        column.style.animationDelay = Math.random() * 5 + 's';
+        column.style.color = `rgba(0, 217, 255, ${Math.random() * 0.5 + 0.3})`;
+        
+        let text = '';
+        for (let j = 0; j < 20; j++) {
+          text += characters[Math.floor(Math.random() * characters.length)] + '<br>';
+        }
+        column.innerHTML = text;
+        codeRain.appendChild(column);
+      }
+    }
+
+    // Navigation handlers
+    document.getElementById('startButton').addEventListener('click', function() {
+      document.getElementById('welcomeScreen').classList.add('hide');
+      setTimeout(() => {
+        document.getElementById('experienceScreen').classList.add('show');
+      }, 500);
+    });
+
+    document.getElementById('continueButton').addEventListener('click', function() {
+      document.getElementById('experienceScreen').classList.remove('show');
+      setTimeout(() => {
+        document.getElementById('portfolioScreen').classList.add('show');
+      }, 500);
+    });
+
+    // Initialize
+    createCodeRain();
+    
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a0b8eb3b1c170ec',t:'MTc2MzUxMTc5MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
